@@ -1,0 +1,4 @@
+mistralApiKey.txt
+.env
+.env.*
+!.env.example

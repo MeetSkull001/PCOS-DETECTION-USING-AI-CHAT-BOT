@@ -1,2 +1,25 @@
-# PCOS-DETECTION-USING-AI-CHAT-BOT
-PCOS Detection using AI/ML • Built a web-based diagnostic tool using Python and JavaScript for early detection of PCOS.  • Developed the frontend using HTML/CSS/JavaScript; backend logic implemented in Python. • Technologies: Python, JavaScript, Sentence Embeddings, Cosine Similarity, Mistral API.
+# OvaGuide · PCOS in plain language
+
+[**Open OvaGuide ↗**](https://meetskull001.github.io/PCOS-DETECTION-USING-AI-CHAT-BOT/)
+
+A free educational website with 16 sourced answers, five topic filters and a printable appointment checklist. It provides general information and cannot diagnose PCOS, assess a person's symptoms or prescribe treatment.
+
+## How it works
+
+The public site lives in [docs](docs/). Plain JavaScript matches search terms to a fixed set of questions and answers in [library.js](docs/library.js). The library links to the [World Health Organization](https://www.who.int/news-room/fact-sheets/detail/polycystic-ovary-syndrome), [NHS](https://www.nhs.uk/conditions/polyendocrine-metabolic-ovarian-syndrome-pmos/) and [Office on Women's Health](https://www.womenshealth.gov/a-z-topics/polycystic-ovary-syndrome).
+
+Questions and selections stay in the browser. The site has no analytics, accounts or API calls. Fonts and illustrations are hosted with the site. GitHub Pages receives regular page requests, and opening an external reference takes you to that service.
+
+## Run locally
+
+From the project root, run the following and open [localhost:8000](http://localhost:8000).
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
+```
+
+Publish from the `main` branch and `/docs` folder in Settings → Pages. The static website needs no API key or build step. DM Sans and Fraunces are bundled with their [font licenses](docs/fonts/).
+
+## Earlier prototype
+
+The Python, data and front-end files at the repository root belong to the earlier experimental chatbot. They are separate from the public site. The Python prototype expects `MISTRAL_API_KEY` in the server environment. Keep credentials out of source control. Never submit personal medical details to the experimental backend.

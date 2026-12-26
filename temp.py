@@ -13,7 +13,9 @@ app = Flask(__name__)
 CORS(app)  # Enable CORS for all routes
 
 # Set your API key for Mistral
-api_key = "0Q6YuYqsFPpIN7G2ZjlQDZHOJPCppbbI"
+api_key = os.environ.get("MISTRAL_API_KEY", "").strip()
+if not api_key:
+    raise RuntimeError("Set MISTRAL_API_KEY in the server environment before starting the chatbot.")
 model = "mistral-embed"
 
 # Define the Mistral API URL
