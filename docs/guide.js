@@ -205,6 +205,6 @@ $('#runAI').onclick=async()=>{
     if(current===request)status.textContent='AI search is unavailable. Your private results are below.';
   }finally{
     clearTimeout(timer);
-    if(current===request){request=null;$('#runAI').disabled=false}
+    if(current===request){request=null;refreshLimit()}
   }
 };
