@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; connect-src https://ovaguide-meetskull001.onrender.com">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#fcfaf4">
 <meta name="description" content="Explore common questions about PCOS, from symptoms and periods to fertility and everyday care. Search privately and plan questions for a healthcare visit.">
 <title>OvaGuide • PCOS in plain language</title>
 <link rel="icon" href="flower.svg" type="image/svg+xml">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/fraunces.woff2">
-<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="guide.css?v=2">
 <script defer src="library.js"></script>
-<script defer src="guide.js"></script>
+<script defer src="guide.js?v=2"></script>
 </head>
 <body id="top">
 <svg width="0" height="0" aria-hidden="true" class="sprite" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -38,7 +38,7 @@
 <form class="ask" id="ask" role="search" autocomplete="off">
 <svg class="icon"><use href="#chat"/></svg><input id="query" aria-label="Ask a question about PCOS" type="text" maxlength="240" placeholder="Ask a question about PCOS…" enterkeyhint="search" autocomplete="off" spellcheck="false" autocorrect="off"><button class="send" aria-label="Find answers"><svg class="icon"><use href="#arrow"/></svg></button>
 </form>
-<div class="quiet"><svg class="icon"><use href="#lock"/></svg> Your questions stay on this device.</div>
+<div class="quiet"><svg class="icon"><use href="#lock"/></svg> Private search by default. Mistral is optional.</div>
 </div>
 <img class="art" src="bloom.webp" alt="" width="1448" height="1086" fetchpriority="high">
 </section>
@@ -60,9 +60,10 @@
 <dialog id="results" aria-labelledby="resultTitle"><div class="modal"><button class="x" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button>
 <h2 id="resultTitle">Ask OvaGuide</h2><p>Search our Q&amp;A library privately. Answers are educational and can’t diagnose symptoms.</p>
 <form id="again" class="ask" autocomplete="off"><input type="text" aria-label="Search the answer library" id="refine" placeholder="Try “What are the symptoms?”" enterkeyhint="search" maxlength="240" spellcheck="false" autocomplete="off" autocorrect="off"><button class="send" aria-label="Search"><svg class="icon"><use href="#arrow"/></svg></button></form>
+<div id="ai" hidden><strong>Optional AI search</strong><p>This sends your question to Render and Mistral to find a relevant guide answer. Leave out personal details.</p><button id="runAI" class="outline">Send to Mistral</button><p role="status" id="aiStatus"></p></div>
 <div id="hits" aria-live="polite"></div><button class="plain" id="clear">Clear question</button></div></dialog>
 <dialog id="privacy" aria-labelledby="privTitle"><div class="modal"><button class="x" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button>
-<h2 id="privTitle">Your privacy</h2><p>OvaGuide matches your words to a fixed library in this browser. Your question and checklist selections stay in this tab. They aren’t sent to an AI service or saved by the site.</p><p>Closing the search clears your question. Refreshing resets your checklist. If you print it or save a PDF, you control that copy.</p><p>GitHub Pages hosts this site and receives routine requests for the page and its files. We use no analytics or third-party embeds. If you open a source, its own privacy policy applies.</p><button class="solid done">Got it</button></div></dialog>
+<h2 id="privTitle">Your privacy</h2><p>OvaGuide matches your words to a fixed library in this browser. By default, questions and checklist selections stay in this tab. Only if you choose “Send to Mistral” is your current question shared with our Render server and Mistral for matching. Their data policies apply. Leave out identifying details.</p><p>Closing the search clears your question. Refreshing resets your checklist. If you print it or save a PDF, you control that copy.</p><p>GitHub Pages hosts this site and receives routine requests for the page and its files. We use no analytics or third-party embeds. If you open a source, its own privacy policy applies.</p><button class="solid done">Got it</button></div></dialog>
 <dialog id="plan" aria-labelledby="planTitle"><div class="modal"><button class="x" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button>
 <h2 id="planTitle">My visit checklist</h2><p>Pick the questions you’d like to bring along. Print them or choose “Save as PDF” in your print menu.</p>
 <div class="choices"></div><div class="actions"><button class="solid" id="print" disabled>Print selected</button><button class="plain" id="uncheck">Clear selection</button></div></div></dialog>

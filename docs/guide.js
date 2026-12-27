@@ -75,7 +75,18 @@ const results=$('#results'), refine=$('#refine'), hits=$('#hits');
 function note(text){
   const p=document.createElement('p');p.textContent=text;hits.append(p);return p;
 }
+let request=null;
+function cancelAI(){
+  if(request)request.abort();
+  request=null;
+  $('#ai').hidden=true;
+  $('#runAI').disabled=false;
+  $('#aiStatus').textContent='';
+}
+refine.addEventListener('input',()=>search(refine.value.trim()));
+results.addEventListener('close',()=>{if(!results.open)cancelAI()});
 function search(text) {
+  cancelAI();
   hits.replaceChildren();
   const query=normalize(text);
   $('#clear').hidden=!text;
@@ -90,6 +101,7 @@ function search(text) {
     const p=note('Severe or worsening pelvic pain, or pelvic pain with faintness or heavy bleeding, needs emergency care. Seek urgent medical advice for pelvic pain if you could be pregnant. ');
     p.append(external({label:'NHS guidance',url:'https://www.nhs.uk/conditions/pelvic-pain/'}));
   }
+  $('#ai').hidden=query.length<2 || /@|(?:\d[ .+-]?){7}/.test(text) || /\b(pain|bleeding|cramps|cramping)\b/.test(query);
   const matches=query?match(query):[];
   if(text && !query){note('Please try a question in English, or browse the topics on the home page.');return;}
   if(!matches.length){
@@ -105,7 +117,7 @@ $('#ask').onsubmit=e=>{
 };
 $('#again').onsubmit=e=>{e.preventDefault();search(refine.value);results.scrollTop=0};
 $('#clear').onclick=()=>{refine.value='';search('');refine.focus()};
-results.addEventListener('close',()=>{refine.value='';hits.replaceChildren()});
+results.addEventListener('close',()=>{if(results.open)return;refine.value='';hits.replaceChildren()});
 const plan=$('#plan');
 const print=$('#print');
 function count(){
@@ -136,3 +148,31 @@ window.addEventListener('pagehide',()=>{
   all('dialog[open]').forEach(d=>d.close());$('#uncheck').click();
 });
 if(location.hash==='#questions')browse();
+$('#runAI').onclick=async()=>{
+  const question=refine.value.trim();
+  if(request || $('#ai').hidden || !question)return;
+  const current=new AbortController();
+  request=current;
+  const status=$('#aiStatus');
+  $('#runAI').disabled=true;
+  status.textContent='Finding a match… The first request may take a minute.';
+  const timer=setTimeout(()=>current.abort(),90000);
+  try{
+    const response=await fetch('https://ovaguide-meetskull001.onrender.com/query',{
+      method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',
+      redirect:'error',referrerPolicy:'no-referrer',body:JSON.stringify({question}),signal:current.signal
+    });
+    if(!response.ok)throw Error();
+    const data=await response.json();
+    if(current!==request)return;
+    const items=data.ids.map(id=>library.find(q=>q.id===id)).filter(Boolean);
+    if(!items.length){status.textContent='No AI match. Your private results are below.';return;}
+    hits.replaceChildren(...items.map((q,i)=>entry(q,i===0)));
+    status.textContent=data.mode==='reranked'?'Matched by Mistral · Answer from the guide':'Matched by Mistral embeddings · Answer from the guide';
+  }catch{
+    if(current===request)status.textContent='AI search is unavailable. Your private results are below.';
+  }finally{
+    clearTimeout(timer);
+    if(current===request){request=null;$('#runAI').disabled=false}
+  }
+};

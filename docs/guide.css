@@ -115,3 +115,9 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:365px){.ask>.icon{display:none}.privacy .icon{display:none}h1{font-size:12.8vw}.topic{padding:12px}.end{gap:6px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 @media print{body>*,dialog .x,.actions,.modal>p,.choices label:has(input:not(:checked)){display:none!important}body:has(dialog[open]){overflow:visible}dialog#plan[open]{display:block!important;position:static;max-height:none;height:auto;width:100%;overflow:visible;box-shadow:none;background:white}dialog::backdrop{background:none}.modal{padding:10px}.choices label{break-inside:avoid}}
+#ai{background:#e7efe5;padding:16px 19px;border-radius:16px;margin:14px 0}
+#ai p{font-size:14px;line-height:1.45;margin:5px 0 12px}
+#ai .outline{background:#fcfaf4;padding:8px 16px}
+#ai #aiStatus:not(:empty){margin:10px 0 0;font-weight:600}
+#ai #aiStatus:empty{display:none}
+#runAI:disabled{opacity:.6}
