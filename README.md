@@ -22,7 +22,7 @@ Publish from the `main` branch and `/docs` folder in Settings → Pages. The sta
 
 ## Optional Mistral search
 
-The Render web service runs [engine/app.py](engine/app.py). It compares normalized Mistral embeddings with cosine similarity and asks Mistral Small to select from the closest FAQ entries. If the chat model is unavailable, the server falls back to embedding similarity. Only local, sourced answers are displayed. The application does not log question text. Hosting and inference providers apply their own data policies.
+The Render web service runs [engine/app.py](engine/app.py). It compares normalized Mistral embeddings with cosine similarity and asks Ministral 8B to generate a plain-language response grounded in the closest FAQ entries. Generated replies can contain errors. If the chat model is unavailable, the server falls back to embedding similarity. AI replies are labeled and shown alongside source links and expandable guide entries. The server permits two generation attempts per 61 seconds and uses the guide during cooldowns. The application does not log question text. Hosting and inference providers apply their own data policies.
 
 Set MISTRAL_API_KEY as a server environment variable, install Gunicorn and start from the repository root.
 

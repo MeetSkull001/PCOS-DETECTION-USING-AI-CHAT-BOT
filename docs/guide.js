@@ -76,11 +76,21 @@ function note(text){
   const p=document.createElement('p');p.textContent=text;hits.append(p);return p;
 }
 let request=null;
+let retryAt=0, ticking;
+function refreshLimit(){
+  clearTimeout(ticking);
+  const seconds=Math.ceil((retryAt-Date.now())/1000);
+  const btn=$('#runAI');
+  btn.disabled=!!request||seconds>0;
+  btn.textContent=seconds>0?'Try again in '+seconds+'s':'Send to Mistral';
+  if(seconds>0)ticking=setTimeout(refreshLimit,500);
+}
+
 function cancelAI(){
   if(request)request.abort();
   request=null;
   $('#ai').hidden=true;
-  $('#runAI').disabled=false;
+  refreshLimit();
   $('#aiStatus').textContent='';
 }
 refine.addEventListener('input',()=>search(refine.value.trim()));
@@ -155,20 +165,42 @@ $('#runAI').onclick=async()=>{
   request=current;
   const status=$('#aiStatus');
   $('#runAI').disabled=true;
-  status.textContent='Finding a match… The first request may take a minute.';
+  status.textContent='Writing a reply… The first request may take a minute.';
   const timer=setTimeout(()=>current.abort(),90000);
   try{
     const response=await fetch('https://ovaguide-meetskull001.onrender.com/query',{
       method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',
       redirect:'error',referrerPolicy:'no-referrer',body:JSON.stringify({question}),signal:current.signal
     });
+    if(response.status===429){
+      const limit=await response.json();
+      retryAt=Date.now()+1000*(limit.retry||61);
+      if(current===request)status.textContent='AI is at capacity. Private results are still available.';
+      return;
+    }
     if(!response.ok)throw Error();
     const data=await response.json();
     if(current!==request)return;
     const items=data.ids.map(id=>library.find(q=>q.id===id)).filter(Boolean);
-    if(!items.length){status.textContent='No AI match. Your private results are below.';return;}
+    if(!items.length){status.textContent='The guide can’t answer this reliably. Try another PCOS question.';return;}
+    if(data.mode==='generated' && typeof data.answer==='string' && data.answer.trim()){
+      const box=document.createElement('article');
+      box.className='reply';
+      const title=document.createElement('strong');
+      title.textContent='Mistral AI';
+      const reply=document.createElement('p');
+      reply.textContent=data.answer;
+      const references=document.createElement('div');
+      references.className='refs';
+      references.append(...Array.from(new Map(items.flatMap(item=>item.sources).map(s=>[s.url,s])).values()).map(external));
+      box.append(title,reply,references);
+      hits.replaceChildren(box,...items.map(item=>entry(item)));
+      status.textContent='AI-generated information. Check the linked sources.';
+      return;
+    }
+    if(data.retry)retryAt=Date.now()+1000*data.retry;
     hits.replaceChildren(...items.map((q,i)=>entry(q,i===0)));
-    status.textContent=data.mode==='reranked'?'Matched by Mistral · Answer from the guide':'Matched by Mistral embeddings · Answer from the guide';
+    status.textContent=data.retry?'AI reply limit reached. Here’s the closest guide answer.':'Showing a guide answer instead of an AI reply.';
   }catch{
     if(current===request)status.textContent='AI search is unavailable. Your private results are below.';
   }finally{

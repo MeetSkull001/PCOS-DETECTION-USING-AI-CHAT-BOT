@@ -121,3 +121,5 @@ body:has(dialog[open]){overflow:hidden}
 #ai #aiStatus:not(:empty){margin:10px 0 0;font-weight:600}
 #ai #aiStatus:empty{display:none}
 #runAI:disabled{opacity:.6}
+
+.reply{background:#fff;border:1px solid var(--line);padding:20px 22px;border-radius:18px;margin-bottom:16px;overflow-wrap:anywhere}.reply p{white-space:pre-line;margin-top:9px;line-height:1.7}.reply .refs{padding-bottom:0}
